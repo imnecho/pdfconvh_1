@@ -1,0 +1,33 @@
+# PDF to Markdown Converter - Requirements
+# Python 3.10+ required
+
+# Flask Framework
+Flask==3.0.0
+Flask-CORS==4.0.0
+
+# Environment Management
+python-dotenv==1.0.0
+
+# PDF Processing
+PyPDF2>=3.0.0
+PyMuPDF>=1.23.0
+Pillow>=10.0.0
+
+# HTTP Requests
+requests>=2.31.0
+
+# System Monitoring
+pynvml>=11.5.0
+psutil>=5.9.0
+
+# Data Validation (optional, for future enhancements)
+pydantic>=2.0.0
+
+# Logging (stdlib, no install needed)
+# pathlib (stdlib, no install needed)
+# typing (stdlib, no install needed)
+# json (stdlib, no install needed)
+# subprocess (stdlib, no install needed)
+# concurrent.futures (stdlib, no install needed)
+# struct (stdlib, no install needed)
+# datetime (stdlib, no install needed)

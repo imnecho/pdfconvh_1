@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="PDF to Markdown Converter - Convert PDF documents to Markdown using AI">
+    <title>{% block title %}PDF to Markdown Converter{% endblock %}</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    
+    <!-- Block for additional CSS -->
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-content">
+            <div class="header-left">
+                <h1 class="app-title">📄 PDF to Markdown Converter</h1>
+                <span class="app-version">v2.0.0</span>
+            </div>
+            
+            <nav class="header-nav">
+                <a href="/" class="nav-link {% if request.path == '/' %}active{% endif %}">
+                    🏠 Converter
+                </a>
+                <a href="/config" class="nav-link {% if request.path == '/config' %}active{% endif %}">
+                    ⚙️ Configuration
+                </a>
+            </nav>
+            
+            <div class="header-right">
+                <div id="global-server-status" class="server-status-indicator">
+                    <span class="status-dot status-stopped"></span>
+                    <span class="status-text">Server: Stopped</span>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Main Content -->
+    <main class="app-main">
+        <div class="container">
+            <!-- Flash messages (for notifications) -->
+            <div id="flash-messages" class="flash-messages"></div>
+            
+            <!-- Page content -->
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="app-footer">
+        <div class="footer-content">
+            <p>
+                PDF to Markdown Converter | 
+                Powered by <strong>llama.cpp</strong> | 
+                <a href="https://github.com" target="_blank">GitHub</a>
+            </p>
+        </div>
+    </footer>
+    
+    <!-- Loading overlay -->
+    <div id="loading-overlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p id="loading-message">Loading...</p>
+        </div>
+    </div>
+    
+    <!-- Core JavaScript -->
+    <script src="{{ url_for('static', filename='js/utils.js') }}"></script>
+    
+    <!-- Block for additional JavaScript -->
+    {% block extra_js %}{% endblock %}
+    
+    <!-- Global initialization -->
+    <script>
+        // Initialize global server status check
+        document.addEventListener('DOMContentLoaded', function() {
+            updateGlobalServerStatus();
+            // Update every 5 seconds
+            setInterval(updateGlobalServerStatus, 5000);
+        });
+        
+        async function updateGlobalServerStatus() {
+            try {
+                const response = await fetch('/api/server/status');
+                const status = await response.json();
+                
+                const indicator = document.getElementById('global-server-status');
+                const dot = indicator.querySelector('.status-dot');
+                const text = indicator.querySelector('.status-text');
+                
+                if (status.running) {
+                    dot.className = 'status-dot status-running';
+                    text.textContent = 'Server: Running';
+                } else {
+                    dot.className = 'status-dot status-stopped';
+                    text.textContent = 'Server: Stopped';
+                }
+            } catch (error) {
+                console.error('Error updating global server status:', error);
+            }
+        }
+    </script>
+</body>
+</html>

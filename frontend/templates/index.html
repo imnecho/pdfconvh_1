@@ -1,0 +1,388 @@
+{% extends "base.html" %}
+
+{% block title %}PDF to Markdown Converter - Main{% endblock %}
+
+{% block content %}
+
+<!-- ============================================ -->
+<!-- SECTION 1: LLAMA.CPP PATH CONFIGURATION -->
+<!-- ============================================ -->
+<section class="panel">
+    <h2>🔧 llama.cpp Configuration</h2>
+    <div class="form-row">
+        <label for="llama-path">llama.cpp Executable Path:</label>
+        <div class="input-with-button">
+            <input type="text" 
+                   id="llama-path" 
+                   class="form-input"
+                   placeholder="e.g., C:\llama.cpp\build\bin\Release\llama-server.exe">
+            <button onclick="browseLlamaCppPath()" class="btn-secondary">📁 Browse</button>
+            <button onclick="testLlamaCppPath()" class="btn-secondary">✓ Test</button>
+        </div>
+        <span id="llama-path-status" class="status-text"></span>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- SECTION 2: MODEL & MMPROJ SELECTION -->
+<!-- ============================================ -->
+<section class="panel">
+    <h2>🤖 Model & Vision Configuration</h2>
+    
+    <!-- Model Selection -->
+    <div class="form-row">
+        <label for="model-dir">Model Directory:</label>
+        <div class="input-with-button">
+            <input type="text" id="model-dir" class="form-input" value="C:\AI_Models">
+            <button onclick="browseModelDirectory()" class="btn-secondary">📁 Browse</button>
+            <button onclick="scanModelDirectory()" class="btn-primary">🔍 Scan</button>
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <label for="model-select">GGUF Model:</label>
+        <select id="model-select" class="form-select" onchange="onModelSelected()">
+            <option value="">-- Select a model --</option>
+        </select>
+        <span id="model-info" class="info-text"></span>
+    </div>
+
+    <!-- MMProj Selection -->
+    <div class="form-row">
+        <label for="mmproj-dir">MMProj Directory:</label>
+        <div class="input-with-button">
+            <input type="text" id="mmproj-dir" class="form-input" value="C:\AI_Models">
+            <button onclick="browseMmprojDirectory()" class="btn-secondary">📁 Browse</button>
+            <button onclick="scanMmprojDirectory()" class="btn-primary">🔍 Scan</button>
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <label for="mmproj-select">MMProj File (Optional):</label>
+        <select id="mmproj-select" class="form-select" onchange="onMmprojSelected()">
+            <option value="">-- Select mmproj (optional) --</option>
+        </select>
+        <span id="mmproj-info" class="info-text"></span>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- SECTION 3: SERVER PARAMETERS -->
+<!-- ============================================ -->
+<section class="panel">
+    <h2>⚙️ Server Parameters</h2>
+    
+    <!-- Core Parameters Grid -->
+    <div class="params-grid">
+        <div class="param-item">
+            <label for="gpu-layers">GPU Layers:</label>
+            <input type="number" id="gpu-layers" class="form-input" value="-1" min="-1" max="999">
+            <span class="param-hint">-1 = all layers on GPU</span>
+        </div>
+        
+        <div class="param-item">
+            <label for="ctx-size">Context Size:</label>
+            <input type="number" id="ctx-size" class="form-input" value="32768" min="512" max="131072" step="512">
+            <span class="param-hint">Model context window</span>
+        </div>
+        
+        <div class="param-item">
+            <label for="threads">Threads:</label>
+            <input type="number" id="threads" class="form-input" value="8" min="1" max="64">
+            <span class="param-hint">CPU threads to use</span>
+        </div>
+        
+        <div class="param-item">
+            <label for="batch-size">Batch Size:</label>
+            <input type="number" id="batch-size" class="form-input" value="512" min="128" max="2048" step="128">
+            <span class="param-hint">Processing batch size</span>
+        </div>
+    </div>
+
+    <!-- Generation Parameters Grid -->
+    <div class="params-grid">
+        <div class="param-item">
+            <label for="temperature">Temperature:</label>
+            <input type="number" id="temperature" class="form-input" value="0.1" min="0.0" max="2.0" step="0.1">
+            <span class="param-hint">0 = deterministic, 2 = creative</span>
+        </div>
+        
+        <div class="param-item">
+            <label for="max-tokens">Max New Tokens:</label>
+            <input type="number" id="max-tokens" class="form-input" value="4096" min="128" max="32768" step="128">
+            <span class="param-hint">Maximum output tokens</span>
+        </div>
+        
+        <div class="param-item">
+            <label for="seed">Seed:</label>
+            <input type="number" id="seed" class="form-input" value="-1" min="-1">
+            <span class="param-hint">-1 = random seed</span>
+        </div>
+        
+        <div class="param-item">
+            <label for="cache-type">Cache Type:</label>
+            <select id="cache-type" class="form-select">
+                <option value="FP16" selected>FP16</option>
+                <option value="q8_0">Q8_0</option>
+                <option value="q4_0">Q4_0</option>
+            </select>
+            <span class="param-hint">KV cache quantization</span>
+        </div>
+    </div>
+
+    <!-- Mirostat Parameters -->
+    <div class="params-section">
+        <h3>Mirostat Settings</h3>
+        <div class="params-grid">
+            <div class="param-item">
+                <label for="mirostat-mode">Mirostat Mode:</label>
+                <select id="mirostat-mode" class="form-select">
+                    <option value="0" selected>Disabled</option>
+                    <option value="1">Mirostat 1.0</option>
+                    <option value="2">Mirostat 2.0</option>
+                </select>
+                <span class="param-hint">Perplexity control</span>
+            </div>
+            
+            <div class="param-item">
+                <label for="mirostat-tau">Mirostat Tau:</label>
+                <input type="number" id="mirostat-tau" class="form-input" value="5.0" min="0.0" max="10.0" step="0.1">
+                <span class="param-hint">Target entropy</span>
+            </div>
+            
+            <div class="param-item">
+                <label for="mirostat-eta">Mirostat Eta:</label>
+                <input type="number" id="mirostat-eta" class="form-input" value="0.1" min="0.0" max="1.0" step="0.05">
+                <span class="param-hint">Learning rate</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feature Toggles -->
+    <div class="params-section">
+        <h3>Advanced Features</h3>
+        <div class="toggle-group">
+            <label class="toggle-switch">
+                <input type="checkbox" id="flash-attention">
+                <span class="toggle-slider"></span>
+                <span class="toggle-label">Flash Attention</span>
+            </label>
+            <span class="param-hint">Enable Flash Attention (requires compatible model)</span>
+            
+            <label class="toggle-switch">
+                <input type="checkbox" id="mlock">
+                <span class="toggle-slider"></span>
+                <span class="toggle-label">mlock</span>
+            </label>
+            <span class="param-hint">Lock model in RAM (prevents swapping)</span>
+            
+            <label class="toggle-switch">
+                <input type="checkbox" id="do-sample" checked>
+                <span class="toggle-slider"></span>
+                <span class="toggle-label">Do Sample</span>
+            </label>
+            <span class="param-hint">Enable sampling (vs greedy decoding)</span>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- SECTION 4: SERVER CONTROL -->
+<!-- ============================================ -->
+<section class="panel">
+    <h2>🎛️ Server Control</h2>
+    <div class="server-control">
+        <button id="start-server-btn" class="btn-primary btn-large" onclick="startServer()">
+            ▶️ Start Server
+        </button>
+        <button id="stop-server-btn" class="btn-danger btn-large" onclick="stopServer()" disabled>
+            ⏹️ Stop Server
+        </button>
+        <div class="server-status">
+            <span id="server-status-indicator" class="status-dot status-stopped"></span>
+            <span id="server-status-text">Server Stopped</span>
+        </div>
+    </div>
+    <div id="server-log" class="log-box"></div>
+</section>
+
+<!-- ============================================ -->
+<!-- SECTION 5: CONVERSION CONFIGURATION -->
+<!-- ============================================ -->
+<section class="panel">
+    <h2>📋 Conversion Configuration</h2>
+    
+    <div class="form-row">
+        <label for="input-dir">Input Directory (PDFs):</label>
+        <div class="input-with-button">
+            <input type="text" id="input-dir" class="form-input" placeholder="Path to PDF files">
+            <button onclick="browseInputDirectory()" class="btn-secondary">📁 Browse</button>
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <label for="output-dir">Output Directory:</label>
+        <div class="input-with-button">
+            <input type="text" id="output-dir" class="form-input" placeholder="Path for converted files">
+            <button onclick="browseOutputDirectory()" class="btn-secondary">📁 Browse</button>
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <label for="temp-dir">Temporary Directory:</label>
+        <div class="input-with-button">
+            <input type="text" id="temp-dir" class="form-input" value="temp/">
+            <button onclick="browseTempDirectory()" class="btn-secondary">📁 Browse</button>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label for="output-format">Output Format:</label>
+        <select id="output-format" class="form-select">
+            <option value="markdown" selected>Markdown (.md)</option>
+            <option value="text">Plain Text (.txt)</option>
+            <option value="json">JSON (.json)</option>
+        </select>
+    </div>
+
+    <div class="form-row">
+        <label for="instructions">Conversion Instructions:</label>
+        <textarea id="instructions" class="form-textarea" rows="4" 
+            placeholder="Optional: Specific instructions for the conversion...">Convert this PDF page to markdown format, preserving all text, tables, and structure.</textarea>
+    </div>
+
+    <div class="form-row">
+        <label for="template-select">Load Template:</label>
+        <div class="input-with-button">
+            <select id="template-select" class="form-select" onchange="loadTemplate()">
+                <option value="">-- Custom Instructions --</option>
+            </select>
+            <button onclick="saveTemplate()" class="btn-secondary">💾 Save Template</button>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- SECTION 6: CONVERSION CONTROL -->
+<!-- ============================================ -->
+<section class="panel">
+    <h2>▶️ Conversion Control</h2>
+    <div class="conversion-control">
+        <button id="start-conversion-btn" class="btn-primary btn-large" onclick="startConversion()" disabled>
+            🚀 Start Conversion
+        </button>
+        <button id="stop-conversion-btn" class="btn-danger btn-large" onclick="stopConversion()" disabled>
+            ⏹️ Stop Conversion
+        </button>
+    </div>
+    
+    <div class="progress-section">
+        <div class="progress-bar-container">
+            <div id="conversion-progress-bar" class="progress-bar" style="width: 0%"></div>
+            <span id="conversion-progress-text" class="progress-text">0%</span>
+        </div>
+        <div class="progress-info">
+            <div class="info-item">
+                <span class="info-label">Current File:</span>
+                <span id="current-file" class="info-value">No file processing</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Time Elapsed:</span>
+                <span id="time-elapsed" class="info-value">00:00:00</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Est. Remaining:</span>
+                <span id="time-remaining" class="info-value">--:--:--</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- SECTION 7: SYSTEM MONITORING -->
+<!-- ============================================ -->
+<section class="panel">
+    <h2>📊 System Monitoring</h2>
+    <div class="monitoring-grid">
+        <div class="monitor-item">
+            <h3>VRAM Usage</h3>
+            <div class="progress-bar-container">
+                <div id="vram-bar" class="progress-bar progress-vram" style="width: 0%"></div>
+            </div>
+            <span id="vram-text" class="monitor-text">0 MB / 0 MB</span>
+        </div>
+        
+        <div class="monitor-item">
+            <h3>RAM Usage</h3>
+            <div class="progress-bar-container">
+                <div id="ram-bar" class="progress-bar progress-ram" style="width: 0%"></div>
+            </div>
+            <span id="ram-text" class="monitor-text">0 GB / 0 GB</span>
+        </div>
+        
+        <div class="monitor-item">
+            <h3>GPU Temperature</h3>
+            <div class="temp-display">
+                <span id="gpu-temp" class="temp-value">--</span>
+                <span class="temp-unit">°C</span>
+            </div>
+        </div>
+        
+        <div class="monitor-item">
+            <h3>Throttle Status</h3>
+            <div id="throttle-status" class="status-display">
+                Normal
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- SECTION 8: CONVERSION LOG -->
+<!-- ============================================ -->
+<section class="panel">
+    <h2>📋 Conversion Log</h2>
+    <div id="conversion-log" class="log-box">
+        <div class="log-entry log-info">Ready to convert PDFs...</div>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- SECTION 9: STATISTICS -->
+<!-- ============================================ -->
+<section class="panel">
+    <h2>📈 Statistics</h2>
+    <div class="stats-grid">
+        <div class="stat-item">
+            <span class="stat-label">Files Processed:</span>
+            <span id="files-processed" class="stat-value">0 / 0</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Success Rate:</span>
+            <span id="success-rate" class="stat-value">0%</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Total Time:</span>
+            <span id="total-time" class="stat-value">00:00:00</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Avg Time/File:</span>
+            <span id="avg-time" class="stat-value">--:--:--</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Throttle Events:</span>
+            <span id="throttle-events" class="stat-value">0</span>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<!-- Page-specific JavaScript -->
+<script src="{{ url_for('static', filename='js/model_selector.js') }}"></script>
+<script src="{{ url_for('static', filename='js/server_control.js') }}"></script>
+<script src="{{ url_for('static', filename='js/conversion.js') }}"></script>
+<script src="{{ url_for('static', filename='js/monitoring.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}

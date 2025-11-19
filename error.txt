@@ -1,0 +1,52 @@
+(pdf_conv_htm) PS C:\AI_Projects\pdf_converter_html> python app.py
+2025-11-16 18:34:18,900 - __main__ - INFO - ================================================================================
+2025-11-16 18:34:18,900 - __main__ - INFO - PDF TO MARKDOWN CONVERTER - STARTING
+2025-11-16 18:34:18,900 - __main__ - INFO - ================================================================================
+2025-11-16 18:34:18,915 - __main__ - INFO - Flask app created
+2025-11-16 18:34:18,915 - __main__ - INFO - Template folder: frontend/templates
+2025-11-16 18:34:18,915 - __main__ - INFO - Static folder: C:\AI_Projects\pdf_converter_html\frontend/static
+2025-11-16 18:34:18,915 - __main__ - INFO - Initializing configuration manager...
+2025-11-16 18:34:18,915 - backend.infrastructure.config_manager - INFO - Loading configuration from C:\AI_Projects\pdf_converter_html\config.json
+2025-11-16 18:34:18,915 - backend.infrastructure.config_manager - INFO - Configuration loaded from file
+2025-11-16 18:34:18,915 - __main__ - INFO - Configuration loaded successfully
+2025-11-16 18:34:18,915 - __main__ - INFO - Initializing state manager...
+2025-11-16 18:34:18,915 - backend.infrastructure.state_manager - INFO - StateManager initialized
+2025-11-16 18:34:18,915 - __main__ - INFO - State manager initialized
+2025-11-16 18:34:18,915 - __main__ - INFO - Initializing error handler...
+2025-11-16 18:34:18,915 - backend.infrastructure.error_handler - INFO - ErrorHandler initialized with FAIL FAST philosophy
+2025-11-16 18:34:18,915 - __main__ - INFO - Error handler initialized
+2025-11-16 18:34:18,915 - __main__ - INFO - Registering API routes...
+2025-11-16 18:34:18,915 - frontend.routes - INFO - Registering routes...
+Exception ignored in: <function SystemMonitor.__del__ at 0x000002597EA5B880>
+Traceback (most recent call last):
+  File "C:\AI_Projects\pdf_converter_html\backend\monitoring\system_monitor.py", line 725, in __del__
+    self.cleanup()
+  File "C:\AI_Projects\pdf_converter_html\backend\monitoring\system_monitor.py", line 696, in cleanup
+    if self.initialized:
+       ^^^^^^^^^^^^^^^^
+AttributeError: 'SystemMonitor' object has no attribute 'initialized'
+2025-11-16 18:34:18,978 - frontend.routes - ERROR - Failed to initialize system monitor: SystemMonitor.__init__() takes 2 positional arguments but 3 were given
+2025-11-16 18:34:18,978 - backend.core.llama_server_manager - INFO - LlamaServerManager initialized
+2025-11-16 18:34:18,994 - frontend.routes - INFO - Server manager initialized
+2025-11-16 18:34:18,994 - frontend.routes - ERROR - Conversion engine initialization failed: No module named 'conversion_engine'
+2025-11-16 18:34:18,994 - frontend.routes - INFO - All routes registered successfully
+2025-11-16 18:34:18,994 - __main__ - INFO - Routes registered successfully
+2025-11-16 18:34:18,994 - __main__ - INFO - Setting up CORS...
+2025-11-16 18:34:18,994 - __main__ - INFO - CORS configured
+2025-11-16 18:34:18,994 - __main__ - INFO - ================================================================================
+2025-11-16 18:34:18,994 - __main__ - INFO - APPLICATION INITIALIZED SUCCESSFULLY
+2025-11-16 18:34:18,994 - __main__ - INFO - ================================================================================
+2025-11-16 18:34:18,994 - __main__ - INFO - Flask Debug Mode: False
+2025-11-16 18:34:18,994 - __main__ - INFO - Server Host: 0.0.0.0
+2025-11-16 18:34:18,994 - __main__ - INFO - Server Port: 5000
+2025-11-16 18:34:18,994 - __main__ - INFO - llama.cpp Server Port: 8080
+2025-11-16 18:34:18,994 - __main__ - INFO - ================================================================================
+2025-11-16 18:34:18,994 - __main__ - INFO - Starting Flask server...
+2025-11-16 18:34:18,994 - __main__ - INFO - Server will be available at: http://0.0.0.0:5000
+ * Serving Flask app 'app'
+ * Debug mode: off
+2025-11-16 18:34:20,270 - werkzeug - INFO - WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.224:5000
+2025-11-16 18:34:20,270 - werkzeug - INFO - Press CTRL+C to quit

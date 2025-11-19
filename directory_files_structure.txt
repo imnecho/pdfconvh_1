@@ -1,0 +1,70 @@
+DIRECTORY STRUCTURE
+
+ROOT
+--backend
+  |--core
+  |--infrastructure
+  |--models
+  |--monitoring
+--frontend
+  |--static
+     |--css
+     |--img
+     |--js	 
+  |--templates
+--logs
+--output
+
+
+--- Files in ROOT directory ---
+app.py
+config.json
+utils.js
+
+--- Files in backend\  directory ---
+  backend\__init__.py
+
+--- Files in backend\core\  directory ---
+  backend\core\conversion_engine.py
+  backend\core\llama_server_manager.py
+  backend\core\merger.py
+  backend\core\pdf_splitter.py
+
+--- Files in backend\infrastructure directory (under root)---
+  backend\infrastructure\config_manager.py
+  backend\infrastructure\error_handler.py
+  backend\infrastructure\state_manager.py
+  backend\infrastructure\__init__.py
+  
+
+--- Files in backend\models\ directory (under root)---  
+  backend\models\model_scanner.py
+  backend\models\__init__.py
+  
+  
+--- Files in backend\monitoring directory (under root)---  
+  backend\monitoring\system_monitor.py
+  backend\monitoring\throttle_controller.py
+  backend\monitoring\__init__.py
+
+--- Files in frontend/ directory ---
+  frontend\routes.py
+  frontend\__init__.py
+  
+--- Files in frontend/templates/ directory ---
+  frontend\templates\base.html
+  frontend\templates\config.html
+  frontend\templates\index.html
+  
+--- Files in frontend/static/css directory ---
+  frontend\static\css\main.css
+  
+--- Files in frontend/static/js directory ---
+  frontend\static\js\conversion.js 
+  frontend\static\js\main.js   
+  frontend\static\js\model_selector.js 
+  frontend\static\js\monitoring.js 
+  frontend\static\js\server_control.js 
+  frontend\static\js\util.js 
+  
+  
